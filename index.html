@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocal Library</title>
+<meta name="theme-color" content="#f3f4f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Vocal Library">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+
+<style>
+:root{--bg:#f3f4f5;--ink:#292d31;--muted:#7b8289;--line:#e5e8ea;--green:#668d75}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+button,input,select,textarea{font:inherit}.top{position:sticky;top:0;z-index:5;background:#f3f4f5ee;backdrop-filter:blur(12px);padding:20px max(16px,calc((100vw - 860px)/2));border-bottom:1px solid #e1e4e6}
+.head{max-width:860px;margin:auto;display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}h1{font-size:23px;margin:0}.count{font-size:12px;color:var(--muted);background:white;border:1px solid var(--line);padding:6px 10px;border-radius:20px}
+.tools{max-width:860px;margin:auto;display:flex;gap:9px}.tool{flex:1;background:white;border:1px solid var(--line);border-radius:10px;padding:10px;color:#454b50;cursor:pointer}.tool.active{background:#f3f8f4;border-color:#9bb5a2}
+.panel{display:none;max-width:860px;margin:10px auto 0;background:white;border:1px solid var(--line);border-radius:12px;padding:12px}.panel.show{display:block}.filters{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.small{font-size:10px;color:var(--muted);display:block;margin-bottom:5px}
+select,input,textarea{width:100%;border:1px solid #dfe3e5;border-radius:8px;padding:10px;background:#fff;color:#30363a}
+main{max-width:900px;margin:auto;padding:18px 20px 100px}.cards{display:grid;grid-template-columns:1fr;gap:13px}
+.card{background:white;border:1px solid #e2e5e7;border-radius:14px;padding:17px;box-shadow:0 3px 14px #19231e0b}.cardhead{display:flex;justify-content:space-between}.song{font-size:16px;font-weight:700;margin-bottom:5px}.artist{font-size:12px;color:var(--muted)}.edit{border:0;background:none;color:#899198;font-size:20px;cursor:pointer}
+.sep{height:1px;background:var(--line);margin:14px 0}.ranges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.label{font-size:10px;color:#858c92;margin:0 0 6px}.value{border:2px solid var(--c,#c9cdd1);color:var(--c,#454a50);border-radius:8px;min-height:39px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:650}
+.bottom{display:flex;justify-content:space-between;gap:10px;margin-top:13px}.stars{color:#d2a64b;letter-spacing:2px}.memo{font-size:11px;color:#858c92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.fab{position:fixed;right:max(22px,calc((100vw - 900px)/2 + 22px));bottom:25px;width:56px;height:56px;border:0;border-radius:50%;background:var(--green);color:white;font-size:29px;box-shadow:0 7px 20px #355b4140;cursor:pointer;z-index:8}
+.overlay{display:none;position:fixed;inset:0;background:#1e232255;z-index:10;align-items:flex-end;justify-content:center;padding:14px}.overlay.show{display:flex}.dialog{width:min(100%,560px);max-height:92vh;overflow:auto;background:white;border-radius:18px;padding:20px}.dialoghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.dialog h2{font-size:18px;margin:0}.close{border:0;border-radius:50%;width:32px;height:32px;background:#f1f3f4;font-size:18px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:11px}.field.full{grid-column:1/-1}label{font-size:11px;color:#747c82;display:block;margin-bottom:6px}textarea{min-height:65px;resize:vertical}.starinput{display:flex;gap:6px}.starinput button{border:0;background:none;color:#d5d9dc;font-size:25px;padding:0}.starinput .on{color:#d2a64b}
+.actions{display:flex;gap:9px;margin-top:8px}.actions button,.delete{flex:1;padding:11px;border-radius:9px;border:1px solid var(--line);background:white}.save{background:var(--green)!important;color:white;border-color:var(--green)!important}.delete{display:none;width:100%;margin-top:9px;color:#b45e5e}
+.empty{background:white;border:1px dashed #dce0e2;border-radius:14px;text-align:center;padding:50px 20px;color:#8a9197;font-size:13px}
+@media(min-width:720px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:430px){main{padding:14px 15px 95px}.card{padding:15px}.ranges{gap:6px}.value{font-size:12px}.top{padding:17px 15px 12px}}
+</style>
+<body>
+<header class="top"><div class="head"><h1>Vocal Library</h1><span class="count" id="count">0 Songs</span></div>
+<div class="tools"><button class="tool" id="filterBtn">☷　フィルター</button><button class="tool" id="sortBtn">↕　並び替え</button></div>
+<div class="panel" id="filterPanel"><div class="filters">
+<div><span class="small">アーティスト</span><select id="artistFilter"><option value="">すべて</option></select></div>
+<div><span class="small">歌いやすさ</span><select id="ratingFilter"><option value="">すべて</option><option value="5">★★★★★</option><option value="4">★★★★以上</option><option value="3">★★★以上</option><option value="2">★★以上</option><option value="1">★以上</option></select></div>
+<div><span class="small">地声最高音</span><select id="chestFilter"><option value="">すべて</option></select></div>
+<div><span class="small">裏声最高音</span><select id="falsettoFilter"><option value="">すべて</option></select></div></div><button class="tool" style="width:100%;margin-top:10px" id="clear">条件をクリア</button></div>
+<div class="panel" id="sortPanel"><div class="filters"><div><span class="small">並び替え項目</span><select id="sortBy"><option value="created">登録した順</option><option value="artist">アーティスト名</option><option value="low">最低音</option><option value="chest">地声最高音</option><option value="falsetto">裏声最高音</option><option value="rating">歌いやすさ</option></select></div><div><span class="small">順序</span><select id="sortOrder"><option value="asc">昇順</option><option value="desc">降順</option></select></div></div></div></header>
+<main><div class="cards" id="cards"></div></main><button class="fab" id="add">＋</button>
+<div class="overlay" id="overlay"><section class="dialog"><div class="dialoghead"><h2 id="formTitle">楽曲を追加</h2><button class="close" id="close">×</button></div>
+<form id="form"><div class="formgrid">
+<div class="field full"><label>曲名 *</label><input id="title" required placeholder="曲名を入力"></div><div class="field full"><label>アーティスト名 *</label><input id="artist" required placeholder="アーティスト名を入力"></div>
+<div class="field"><label>最低音</label><select id="low"></select></div><div class="field"><label>地声最高音</label><select id="chest"></select></div><div class="field"><label>裏声最高音</label><select id="falsetto"></select></div>
+<div class="field"><label>歌いやすさ</label><div class="starinput" id="starInput"></div></div><div class="field full"><label>一言メモ</label><textarea id="memo" placeholder="曲のポイントや気づいたこと"></textarea></div></div>
+<div class="actions"><button type="button" id="cancel">キャンセル</button><button class="save">保存する</button></div><button type="button" class="delete" id="delete">この曲を削除</button></form></section></div>
+<script>
+const lowNotes=["lowA", "lowA#", "lowB", "lowC", "lowC#", "lowD", "lowD#", "lowE", "lowF", "lowF#", "lowG", "lowG#", "mid1A", "mid1A#", "mid1B", "mid1C", "mid1C#", "mid1D", "mid1D#", "mid1E", "mid1F", "mid1F#", "mid1G", "mid1G#", "mid2A", "mid2A#", "mid2B"];
+const notes=["mid1A", "mid1A#", "mid1B", "mid1C", "mid1C#", "mid1D", "mid1D#", "mid1E", "mid1F", "mid1F#", "mid1G", "mid1G#", "mid2A", "mid2A#", "mid2B", "mid2C", "mid2C#", "mid2D", "mid2D#", "mid2E", "mid2F", "mid2F#", "mid2G", "mid2G#", "hiA", "hiA#", "hiB", "hiC", "hiC#", "hiD", "hiD#", "hiE", "hiF", "hiF#", "hiG", "hiG#", "hihiA", "hihiA#", "hihiB", "hihiC"];
+const colors=["#6D9C7A","#9BAE62","#C5B85A","#D69A52","#D46B65","#CC7894","#A477B6","#648BCB","#55AAB5","#536F9C","#78818A"];
+const labels=["mid2F#以下","mid2G","mid2G#","hiA","hiA#","hiB","hiC","hiC#","hiD","hiD#","hiE以上"];
+function midi(n){let m=n.match(/^(low|mid1|mid2|hi|hihi)([A-G])(#?)$/);if(!m)return 0;let octave={low:2,mid1:3,mid2:4,hi:5,hihi:6}[m[1]];if(m[2]==="A"||m[2]==="B")octave--;return (octave+1)*12+({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[2]])+(m[3]?1:0)}
+function cat(n,kind){let v=midi(n)-(kind==="falsetto"?5:0),t=["mid2G","mid2G#","hiA","hiA#","hiB","hiC","hiC#","hiD","hiD#","hiE"].map(midi);return t.findIndex(x=>v<x)<0?10:t.findIndex(x=>v<x)}
+function color(n,k){return colors[cat(n,k)]}
+let songs=JSON.parse(localStorage.getItem("vocal_library_songs")||"[]"),editing=null,rating=3;
+const $=id=>document.getElementById(id);
+["low","chest","falsetto"].forEach(id=>{(id==="low"?[...new Set([...lowNotes,...notes])]:notes).forEach(n=>$(id).add(new Option(n,n)))});
+["chestFilter","falsettoFilter"].forEach(id=>labels.forEach((n,i)=>$(id).add(new Option(n,String(i)))));
+function persist(){localStorage.setItem("vocal_library_songs",JSON.stringify(songs))}
+function drawStars(){$("starInput").innerHTML="";for(let i=1;i<=5;i++){let b=document.createElement("button");b.type="button";b.textContent="★";b.className=i<=rating?"on":"";b.onclick=()=>{rating=i;drawStars()};$("starInput").append(b)}}
+function openForm(s){editing=s?.id||null;rating=s?.rating||3;$("formTitle").textContent=s?"楽曲を編集":"楽曲を追加";["title","artist","low","chest","falsetto","memo"].forEach(k=>$(k).value=s?.[k]||(k==="low"?"mid1C":k==="chest"?"hiA":k==="falsetto"?"hiC":""));$("delete").style.display=s?"block":"none";drawStars();$("overlay").classList.add("show")}
+function closeForm(){$("overlay").classList.remove("show")}
+$("add").onclick=()=>openForm();$("close").onclick=$("cancel").onclick=closeForm;$("overlay").onclick=e=>{if(e.target===$("overlay"))closeForm()};
+$("form").onsubmit=e=>{e.preventDefault();let s={id:editing||crypto.randomUUID(),title:$("title").value.trim(),artist:$("artist").value.trim(),low:$("low").value,chest:$("chest").value,falsetto:$("falsetto").value,rating,memo:$("memo").value.trim(),created:editing?(songs.find(x=>x.id===editing)?.created||Date.now()):Date.now()};songs=editing?songs.map(x=>x.id===editing?s:x):[s,...songs];persist();closeForm();render()};
+$("delete").onclick=()=>{if(editing&&confirm("この曲を削除しますか？")){songs=songs.filter(x=>x.id!==editing);persist();closeForm();render()}};
+$("filterBtn").onclick=()=>{let show=$("filterPanel").classList.toggle("show");$("sortPanel").classList.remove("show");$("filterBtn").classList.toggle("active",show);$("sortBtn").classList.remove("active")};
+$("sortBtn").onclick=()=>{let show=$("sortPanel").classList.toggle("show");$("filterPanel").classList.remove("show");$("sortBtn").classList.toggle("active",show);$("filterBtn").classList.remove("active")};
+$("clear").onclick=()=>{["artistFilter","ratingFilter","chestFilter","falsettoFilter"].forEach(id=>$(id).value="");render()};
+["artistFilter","ratingFilter","chestFilter","falsettoFilter","sortBy","sortOrder"].forEach(id=>$(id).onchange=render);
+function render(){let old=$("artistFilter").value;$("artistFilter").innerHTML='<option value="">すべて</option>';[...new Set(songs.map(s=>s.artist))].sort().forEach(a=>$("artistFilter").add(new Option(a,a)));$("artistFilter").value=old;
+let list=songs.filter(s=>(!$("artistFilter").value||s.artist===$("artistFilter").value)&&(!$("ratingFilter").value||s.rating>=+$("ratingFilter").value)&&(!$("chestFilter").value||cat(s.chest,"chest")===+$("chestFilter").value)&&(!$("falsettoFilter").value||cat(s.falsetto,"falsetto")===+$("falsettoFilter").value));
+let key=$("sortBy").value,dir=$("sortOrder").value==="asc"?1:-1;list.sort((a,b)=>{let x=key==="low"||key==="chest"||key==="falsetto"?midi(a[key]):a[key],y=key==="low"||key==="chest"||key==="falsetto"?midi(b[key]):b[key];return (x>y?1:x<y?-1:0)*dir});
+$("count").textContent=list.length+" Songs";$("cards").innerHTML="";if(!list.length){$("cards").innerHTML='<div class="empty">まだ楽曲がありません。<br>右下の＋ボタンから追加してみよう。</div>';return}
+list.forEach(s=>{let c=document.createElement("article");c.className="card";c.innerHTML='<div class="cardhead"><div><div class="song"></div><div class="artist"></div></div><button class="edit">···</button></div><div class="sep"></div><div class="ranges"><div><p class="label">最低音</p><div class="value"></div></div><div><p class="label">地声最高音</p><div class="value"></div></div><div><p class="label">裏声最高音</p><div class="value"></div></div></div><div class="bottom"><span class="stars"></span><span class="memo"></span></div>';c.querySelector(".song").textContent=s.title;c.querySelector(".artist").textContent=s.artist;[s.low,s.chest,s.falsetto].forEach((n,i)=>{let el=c.querySelectorAll(".value")[i];el.textContent=n;if(i){el.style.setProperty("--c",color(n,i===1?"chest":"falsetto"))}});c.querySelector(".stars").textContent="★".repeat(s.rating)+"☆".repeat(5-s.rating);c.querySelector(".memo").textContent=s.memo;c.querySelector(".edit").onclick=()=>openForm(s);$("cards").append(c)})}
+render();
+</script><script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(console.error);
+  });
+}
+</script>
+</body></html>
